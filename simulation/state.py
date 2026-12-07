@@ -1,6 +1,7 @@
 """Initial state and a plain-data view for renderers."""
 
 from math import isfinite
+import numpy as np
 
 from .objects import Ball, GameState, Goal, Player, Team
 from .vectors import Vec2
@@ -43,6 +44,8 @@ def initialize_game(config):
     )
 
 def initialize_rondo(config):
+    rng = np.random.default_rng(config.get("seed"))
+
     width = config.get("pitch_width", 20) # field set in meters
     height = config.get("pitch_height", 20)
     if not isfinite(width) or not isfinite(height) or width <= 0 or height <= 0:
@@ -53,17 +56,25 @@ def initialize_rondo(config):
     if goal_width > height:
         raise ValueError("goal_width must fit within the pitch height")
 
+    def starting_position(x,y):
+        return Vec2(
+            x + rng.uniform(-0.5,0.5),
+            y + rng.uniform(-0.5,0.5)
+        )
+
     def attackerTeam(team_id, x):
         return Team(
             id=team_id,
             players=[
                 Player(
                     id=player_id, team_id=team_id,
-                    position=Vec2(x + offset_x * width / 68, center_y + offset_y * height / 68),
+                    position=starting_position(x + offset_x * width / 68, center_y + offset_y * height / 68),
                     facing=Vec2(1 if team_id == "defender" else -1, 0),
                     **config.get("player", {}),
                 )
-                for player_id, offset_y, offset_x in ((2, 10, -10), (3, -10, 0), (4, 10, 10))
+                for player_id, offset_y, offset_x in ((2 , 10 , -10 ), 
+                                                      (3 , -10 , 0), 
+                                                      (4 , 10 , 10 ))
             ],
         )
     
@@ -74,7 +85,7 @@ def initialize_rondo(config):
             players=[
                 Player(
                     id=3, team_id=team_id,
-                    position=Vec2(x, center_y),
+                    position=starting_position(x, center_y),
                     facing=Vec2(1, 0),
                     **player_options,
                 )

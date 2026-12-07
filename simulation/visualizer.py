@@ -7,6 +7,7 @@ from .engine import SoccerSimulation
 from .objects import BallStatus
 from .state import to_render_state
 from .vectors import Vec2
+import pygame
 
 
 WINDOW_WIDTH = 1080
@@ -245,8 +246,40 @@ class FieldVisualizer:
     RECEIVING = (102, 190, 235)
     DRIBBLING = (247, 202, 120)
 
-    def __init__():
+    def __init__(self):
+        pygame.init()
+        self.screen = pygame.display.set_mode((self.WINDOW_WIDTH, self.WINDOW_HEIGHT))
+        self.clock = pygame.time.Clock()
+
+    def handle_events(self):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return False
+        return True
+
+    def end_visualizer(self):
+        print("Visualizer was closed.")
+        pygame.quit()
+
+    def _draw_player(self, color, location):
+        pygame.draw.circle(self.screen, color, location, 10 )
+
+    def draw(self, state):
+        self.screen.fill(self.BACKGROUND)
+        self._draw_player(self.LEFT_PLAYER, (100,100))
+        pygame.display.flip()
+
+
         
 
+
+
+
+
 if __name__ == "__main__":
-    main()
+    fv = FieldVisualizer()
+    while True:
+        if not fv.handle_events():
+            fv.end_visualizer()
+            break
+        fv.draw('blank state')

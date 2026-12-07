@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pygame
 from stable_baselines3 import PPO
+import numpy as np
 
 from .environment import RondoEnv
 from .observation import get_obs
@@ -126,10 +127,11 @@ class PolicyPlayback:
 
 
 def main():
-    model_path = Path(__file__).resolve().parents[1] / "rondo_defender.zip"
+    model_path = Path(__file__).resolve().parents[1] / "checkpoints/rondo_defender_final.zip"
     model = PPO.load(model_path, device="cpu")
     env = RondoEnv()
-    playback = PolicyPlayback(env, model)
+    random_seed = np.random.randint(0,2**32)
+    playback = PolicyPlayback(env, model, random_seed)
 
     pygame.init()
     try:
