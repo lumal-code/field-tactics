@@ -1,7 +1,7 @@
 from typing import Optional
 import numpy as np
 import gymnasium as gym
-from .observation import get_obs
+from .observation import get_padded_obs
 from simulation.engine import SoccerSimulation
 from simulation.vectors import Vec2
 
@@ -14,11 +14,11 @@ class RondoEnv(gym.Env):
         self.sim = None
         self.player = None
 
-        # Four players × five features, plus four ball features.
+        # 22 players × six features, plus four ball features.
         self.observation_space = gym.spaces.Box(
             low=-np.inf,
             high=np.inf,
-            shape=(24,),
+            shape=(136,),
             dtype=np.float32,
         )
 
@@ -69,7 +69,7 @@ class RondoEnv(gym.Env):
         if self.player is None:
             raise ValueError(f"Player not found in game: {self.player_key}")
 
-        observation = get_obs(self.sim.state, self.player_key)
+        observation = get_padded_obs(self.sim.state, self.player_key)
         info = {"time": self.sim.state.time}
 
         return observation, info
@@ -106,7 +106,7 @@ class RondoEnv(gym.Env):
 
             reward -= time_cost_per_second * self.sim.fixed_dt
         
-        observation = get_obs(self.sim.state, self.player_key)
+        observation = get_padded_obs(self.sim.state, self.player_key)
         info = {"time": self.sim.state.time}
         
         return observation, reward, terminated, truncated, info
